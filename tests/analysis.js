@@ -260,6 +260,47 @@
     // ---- back to the program
     const back = document.querySelector('[data-back="analysis"]');
     if (back){ back.click(); await wait(150); ok('Back from the analysis returns to the program', S.view === 'programs' && S.sel.program === P.fb); }
+    // ---- Body distribution (History > a client): sets actually trained in a calendar week
+    {
+      const cid = 'smkBD', mon = mondayOf(todayISO()), w = (done, t) => ({ weight:50, reps:5, done, setType:t || 'working' });
+      S.clients[cid] = { name:'Body Test', status:'active', createdAt:'2026-01-01' };
+      const put = (id, date, entries, extra = {}) => { S.logs[id] = { clientId:cid, date, dayLabel:'Day', entries, ...extra }; L.push(id); };
+      put('smkBD1', mon, [{ exId:'seed-back-squat', sets:[w(true, 'warmup'), w(true), w(true), w(false)] }, { exId:'seed-bench-press', sets:[w(true), w(true)] }]);
+      put('smkBD2', addDaysISO(mon, 3), [{ exId:'seed-lateral-raise', sets:[w(true), w(true), w(true)] }, { name:'Mystery move', sets:[w(true)] }]);
+      put('smkBD3', addDaysISO(mon, -1), [{ exId:'seed-back-squat', sets:[w(true), w(true), w(true)] }]);
+      put('smkBD4', addDaysISO(mon, 1), [], { type:'conditioning' });
+      invalidateLogIndex();
+      const bd = bodyDistribution(cid, mon, addDaysISO(mon, 6), 0.5);
+      ok('body distribution: ticked working sets this week only (warm-up, unticked and last week left out): 8', bd.total === 8, bd.total);
+      ok('body distribution: primary muscles count a full set (quads 2, chest 2, side shoulders 3)', bd.muscles.quads.sets === 2 && bd.muscles.chest.sets === 2 && bd.muscles.sideDelts.sets === 3);
+      ok('body distribution: secondary muscles count the indirect credit (triceps 1 from 2 bench sets)', bd.muscles.triceps.sets === 1);
+      ok('body distribution: a movement without muscles is listed as not counted', bd.unmapped['Mystery move'] === 1);
+      ok('body distribution: conditioning sessions are counted separately', bd.conditioning === 1 && bd.sessions === 2);
+      S.view = 'history'; S.sel = { historyClient:cid }; render(); await wait(100);
+      const hb = document.getElementById('historyBody');
+      ok('the client history page has a Body distribution button', !!hb);
+      hb.click(); await wait(150);
+      ok('the button opens the screen with a week, 7 days and both body views', !!document.querySelector('.bd') && document.querySelectorAll('.bd-day').length === 7 && document.querySelectorAll('.bd-map svg').length === 2);
+      ok('days with a session have a dot', [...document.querySelectorAll('.bd-day')].filter(b => !b.querySelector('.bd-dot').hidden).length === 3);
+      const totalCell = () => document.querySelector('.bd-total td').textContent.trim();
+      ok('the table shows the total', totalCell() === '8', totalCell());
+      ok('every muscle has a row and a region', MUSCLE_IDS.every(mu => document.querySelector(`.bd-table [data-bdm="${mu}"]`) && document.querySelector(`.bd-map [data-bdm="${mu}"]`)));
+      ok('an untrained muscle is grey, the most-trained the darkest', document.querySelector('.bd-map [data-bdm="calves"]').classList.contains('bd-l0') && document.querySelector('.bd-map [data-bdm="sideDelts"]').classList.contains('bd-l4'));
+      document.querySelector('.bd-map [data-bdm="chest"]').dispatchEvent(new KeyboardEvent('keydown', { key:'Enter', bubbles:true })); await wait(100);
+      ok('a muscle opens by keyboard and lists its movements', /Chest/.test(document.querySelector('.bd-detail h3').textContent) && /Bench press/.test(document.querySelector('.bd-detail').textContent));
+      document.querySelector(`.bd-day[data-bdday="${addDaysISO(mon, 3)}"]`).click(); await wait(100);
+      ok('a day shows that day only', totalCell() === '4' && !!document.querySelector('.bd-dayline'), totalCell());
+      document.querySelector('.bd-dayline [data-bdday]').click(); await wait(100);
+      ok('"Show the whole week" goes back to the week', totalCell() === '8');
+      document.querySelector('[data-bdweek]').click(); await wait(100);
+      ok('the previous week shows last week\'s session', totalCell() === '3', totalCell());
+      ok('next week is allowed from a past week', !document.querySelectorAll('[data-bdweek]')[1].disabled);
+      document.querySelectorAll('[data-bdweek]')[1].click(); await wait(100);
+      ok('and stops at the current week', document.querySelectorAll('[data-bdweek]')[1].disabled);
+      document.querySelector('[data-back="body"]').click(); await wait(100);
+      ok('Back returns to the client history', S.sel.historyClient === cid && !S.sel.historyBody && !document.querySelector('.bd'));
+      C.bd = cid;
+    }
   } catch (e) {
     ok('test ran without an exception', false, e && (e.stack || e.message));
   }

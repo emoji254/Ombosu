@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nUcpceWzUMMSFxVLfKxdH5EITk85of/gTTv9OdDHUoE=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://vjibhmqinbuggeqktzzx.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T9Y7SpLWnhokezZIjCvZaT+QMWzCtXNnkuXEZr2Gyms=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://vjibhmqinbuggeqktzzx.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#142b25" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1773,6 +1773,48 @@ body.in-session #main .panel:has(#saveSess)>*+*{margin-top:.75rem}
 .ex-mus-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,13rem);align-items:center;gap:.6rem;font-size:.86rem}
 .ex-mus-w select{min-height:40px;padding:.3rem .5rem}
 .ex-mus-w[hidden]{display:none}
+/* ---- Body distribution (History > a client): a week strip, the body shaded by sets, and a Muscle / Sets table ---- */
+.bd{display:flex;flex-direction:column;gap:.9rem}
+.bd>.panel{margin:0}
+.bd-week{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
+.bd-arrow{min-height:44px;padding:0;font-size:1.4rem;line-height:1}
+.bd-range{font-size:1rem}
+.bd-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.bd-day{display:flex;flex-direction:column;align-items:center;gap:.15rem;min-height:58px;padding:.4rem 0 .3rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.bd-day .bd-dow{font-size:.72rem;color:var(--text-muted);text-transform:uppercase}
+.bd-day .bd-num{font-size:1rem}
+.bd-day .bd-dot{width:6px;height:6px;border-radius:50%;background:var(--good)}
+.bd-day.today .bd-num{font-weight:700}
+.bd-day.on{border-color:var(--accent-mid);background:var(--tint)}
+.bd-dayline{margin:0;text-align:center}
+.bd .btn-link{background:none;border:0;padding:0;font:inherit;color:var(--accent-text);text-decoration:underline;cursor:pointer;min-height:24px}
+.bd-map{max-width:380px}
+/* illustration style: grey muscles with darker edges and fibre lines; trained muscles in the app's green, darker with more sets */
+.bd-map .hm-body .hm-fill{fill:#eceeec;stroke:#eceeec}
+.bd-map .hm-body .hm-edge{stroke:#7d8580;stroke-width:1.1}
+.bd-map .hm-region>*{stroke:#7d8580;stroke-width:.9}
+.bd-map .hm-region>.hm-line{stroke:rgba(40,48,44,.32)!important;stroke-width:.8!important}
+.bd-l0>*{fill:#cfd3d0}
+.bd-l1>*,i.bd-l1{fill:#c9e7c2;background:#c9e7c2}
+.bd-l2>*,i.bd-l2{fill:#93cf88;background:#93cf88}
+.bd-l3>*,i.bd-l3{fill:#58ad57;background:#58ad57}
+.bd-l4>*,i.bd-l4{fill:#2f7d3a;background:#2f7d3a}
+.bd-map .hm-region.hm-on>:not(.hm-line){stroke:var(--text);stroke-width:2.2}
+.bd-key{display:flex;align-items:center;justify-content:center;gap:.35rem}
+.bd-key i{width:22px;height:10px;border-radius:3px;display:inline-block}
+.bd-detail h3{margin:0}
+.bd-from{list-style:none;margin:.4rem 0 0;padding:0;display:flex;flex-direction:column;gap:.25rem}
+.bd-from li{display:flex;justify-content:space-between;gap:1rem;font-size:.9rem}
+.bd-table{width:100%;border-collapse:collapse}
+.bd-table{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bd-table th,.bd-table td{padding:.75rem .9rem;text-align:left;font-weight:400;border:0;text-transform:none;letter-spacing:0;font-size:1rem;color:var(--text)}
+.bd-table td{text-align:right}
+.bd-table thead th{background:color-mix(in srgb,var(--text) 4%,var(--surface));color:color-mix(in srgb,var(--text-muted) 80%,var(--text));font-size:.9rem}
+.bd-table thead th:last-child{text-align:right}
+.bd-table tbody tr:nth-child(odd){background:color-mix(in srgb,var(--text) 3.5%,var(--surface))}
+.bd-table tr.bd-total th,.bd-table tr.bd-total td{font-weight:700}
+.bd-table tr.on{background:var(--tint)!important}
+.bd-row{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:24px;width:100%}
 </style>
 </head>
 <body>
@@ -5729,7 +5771,7 @@ let lastRouteKey = null;
 function routeKey(){
   const s = S.sel || {};
   return [S.view, S.view === 'dashboard' ? (S.sub || 'today') : '', s.client, s.clientPanel, s.program, s.programsKind, s.conditioningId,
-    s.historyClient, s.historyDay, s.logClient, s.conditioningClient, s.analysisProgram].map(v => v == null ? '' : String(v)).join('|');
+    s.historyClient, s.historyDay, s.historyBody, s.logClient, s.conditioningClient, s.analysisProgram].map(v => v == null ? '' : String(v)).join('|');
 }
 const attrSel = a => `[${a.name}="${CSS.escape(a.value)}"]`;
 function captureFocus(m){
@@ -7813,6 +7855,86 @@ function openAnalysisProposal(pid, week, muscle){
 }
 
 /* ============================ HISTORY ============================ */
+/* ---------------------------------------------------------------
+   Body distribution: what a client actually trained in a calendar week (Monday to Sunday), from saved sessions.
+   Ticked working sets only (warm-ups and unticked sets are left out). A set counts 1 for each primary muscle of its
+   movement and the movement's share (or the indirect credit) for each secondary muscle, as in Program analysis.
+----------------------------------------------------------------*/
+const mondayOf = iso => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return isoOf(d); };
+const addDaysISO = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d); };
+function bodyDistribution(cid, fromISO, toISO, credit){
+  const muscles = Object.fromEntries(MUSCLE_IDS.map(m => [m, { sets:0, from:{} }]));
+  const out = { muscles, total:0, sessions:0, conditioning:0, unmapped:{}, days:{} };
+  clientLogs(cid).filter(l => l.date >= fromISO && l.date <= toISO).forEach(l => {
+    out.days[l.date] = true;
+    if (l.type === 'conditioning'){ out.conditioning++; return; }
+    out.sessions++;
+    workoutLogEntries(l).forEach(e => {
+      const n = loggedExerciseSets(e).filter(s => s && s.done && !isWarmupSet(s)).length;
+      if (!n) return;
+      const id = loggedExerciseId(e), ex = S.exercises.find(x => x.id === id), mus = exerciseMuscles(ex), name = loggedEntryName(e);
+      out.total += n;
+      if (!mus){ out.unmapped[name] = (out.unmapped[name] || 0) + n; return; }
+      if (mus.none) return;
+      const add = (m, k) => { muscles[m].sets = round2(muscles[m].sets + n * k); muscles[m].from[name] = round2((muscles[m].from[name] || 0) + n * k); };
+      mus.primary.forEach(m => add(m, 1));
+      mus.secondary.forEach(m => add(m, mus.weights && mus.weights[m] != null ? mus.weights[m] : credit));
+    });
+  });
+  return out;
+}
+/* The same front and back drawing as Program analysis, shaded by sets instead of target status:
+   5 levels from "not trained" (grey) to the most-trained muscle of the week (darkest). */
+function bodyMapSVG(side, shapes, bd, max, selected){
+  const regions = Object.entries(shapes).map(([m, sh]) => {
+    const v = bd.muscles[m].sets, lvl = !v ? 0 : Math.min(4, Math.max(1, Math.ceil(v / max * 4)));
+    const label = `${muscleName(m)}: ${pcFmt(v)} set${v === 1 ? '' : 's'}`;
+    const paths = sh.d.map(d => `<path d="${d}"/><path d="${d}" transform="${MIRROR}"/>`).join('');
+    const lines = (sh.lines || []).map(d => `<path class="hm-line" d="${d}"/><path class="hm-line" d="${d}" transform="${MIRROR}"/>`).join('');
+    return `<g class="hm-region bd-l${lvl}${selected === m ? ' hm-on' : ''}" data-bdm="${m}" role="button" tabindex="0" aria-label="${esc(label)}" aria-pressed="${selected === m}"><title>${esc(label)}</title>${paths}${lines}</g>`;
+  }).join('');
+  return `<figure class="hm-fig"><svg viewBox="22 2 156 392" role="group" aria-label="${side === 'front' ? 'Front' : 'Back'} of the body">${hmBody(side)}${regions}</svg><figcaption>${side === 'front' ? 'Front' : 'Back'}</figcaption></figure>`;
+}
+function bodyDistributionHTML(cid){
+  const c = S.clients[cid]; if (!c) return '<p>Client not found.</p>';
+  const today = todayISO(), thisMon = mondayOf(today);
+  const mon = S.sel.bodyWeek && /^\d{4}-\d{2}-\d{2}$/.test(S.sel.bodyWeek) ? mondayOf(S.sel.bodyWeek) : thisMon, sun = addDaysISO(mon, 6);
+  const day = S.sel.bodyDay && S.sel.bodyDay >= mon && S.sel.bodyDay <= sun ? S.sel.bodyDay : '';
+  const credit = (S.analysisSettings || analysisSettingsFrom(null)).indirectCredit;
+  const week = bodyDistribution(cid, mon, sun, credit), bd = day ? bodyDistribution(cid, day, day, credit) : week;
+  const max = Math.max(1, ...MUSCLE_IDS.map(m => bd.muscles[m].sets));
+  const sel = MUSCLE_IDS.includes(S.sel.bodyMuscle) ? S.sel.bodyMuscle : '';
+  const dn = (iso, o) => new Date(iso + 'T12:00:00').toLocaleDateString(undefined, o);
+  const range = mon.slice(0, 7) === sun.slice(0, 7) ? `${dn(mon, { day:'numeric' })}–${dn(sun, { day:'numeric', month:'long', year:'numeric' })}`
+    : `${dn(mon, { day:'numeric', month:'short' })} – ${dn(sun, { day:'numeric', month:'short', year:'numeric' })}`;
+  const days = Array.from({ length:7 }, (_, i) => addDaysISO(mon, i));
+  const rows = MUSCLE_IDS.slice().sort((a, b) => muscleName(a).localeCompare(muscleName(b)));
+  const x = sel ? bd.muscles[sel] : null;
+  const unmapped = Object.entries(bd.unmapped);
+  return `<div class="bd">
+  <div class="panel spread"><div><h2>Body distribution</h2><span class="muted small">${esc(c.name)} · ticked working sets from saved sessions</span></div>
+    <button class="btn ghost" data-back="body">Back</button></div>
+  <div class="bd-week">
+    <button type="button" class="btn ghost bd-arrow" data-bdweek="${addDaysISO(mon, -7)}" aria-label="Previous week">‹</button>
+    <strong class="bd-range">${esc(range)}</strong>
+    <button type="button" class="btn ghost bd-arrow" data-bdweek="${addDaysISO(mon, 7)}" aria-label="Next week" ${mon >= thisMon ? 'disabled' : ''}>›</button>
+  </div>
+  <div class="bd-days" role="group" aria-label="Days">${days.map(d => `<button type="button" class="bd-day${d === day ? ' on' : ''}${d === today ? ' today' : ''}" data-bdday="${d}" aria-pressed="${d === day}" aria-label="${esc(dn(d, { weekday:'long', day:'numeric', month:'long' }))}${week.days[d] ? ', trained' : ''}">
+      <span class="bd-dow">${esc(dn(d, { weekday:'narrow' }))}</span><span class="bd-num num">${Number(d.slice(8))}</span><span class="bd-dot"${week.days[d] ? '' : ' hidden'}></span></button>`).join('')}</div>
+  ${day ? `<p class="small bd-dayline">Showing ${esc(dn(day, { weekday:'long', day:'numeric', month:'long' }))} only · <button type="button" class="btn-link" data-bdday="${day}">Show the whole week</button></p>` : ''}
+  <div class="bd-map pa-map">${bodyMapSVG('front', HM_FRONT, bd, max, sel)}${bodyMapSVG('back', HM_BACK, bd, max, sel)}</div>
+  <div class="bd-key small muted" aria-hidden="true"><span>Fewer sets</span><i class="bd-l1"></i><i class="bd-l2"></i><i class="bd-l3"></i><i class="bd-l4"></i><span>More</span></div>
+  ${x ? `<div class="panel bd-detail"><div class="spread"><h3>${esc(muscleName(sel))}</h3><strong class="num">${pcFmt(x.sets)} set${x.sets === 1 ? '' : 's'}</strong></div>
+    ${Object.keys(x.from).length ? `<ul class="bd-from">${Object.entries(x.from).sort((a, b) => b[1] - a[1]).map(([n, v]) => `<li><span>${esc(n)}</span><span class="num">${pcFmt(v)}</span></li>`).join('')}</ul>` : '<p class="small muted">Not trained in this period.</p>'}</div>` : ''}
+  <table class="bd-table"><thead><tr><th scope="col">Muscle</th><th scope="col">Sets</th></tr></thead><tbody>
+    <tr class="bd-total"><th scope="row">Total</th><td class="num">${pcFmt(bd.total)}</td></tr>
+    ${rows.map(m => `<tr class="${m === sel ? 'on' : ''}"><th scope="row"><button type="button" class="bd-row" data-bdm="${m}" aria-pressed="${m === sel}">${esc(muscleName(m))}</button></th><td class="num">${pcFmt(bd.muscles[m].sets)}</td></tr>`).join('')}
+    <tr><th scope="row">Conditioning</th><td class="num">${bd.conditioning} session${bd.conditioning === 1 ? '' : 's'}</td></tr>
+  </tbody></table>
+  ${unmapped.length ? `<p class="small muted">Not counted for any muscle (no muscles set on the movement): ${unmapped.map(([n, v]) => `${esc(n)} (${pcFmt(v)})`).join(', ')}. Total includes them.</p>` : ''}
+  ${!bd.sessions && !bd.conditioning ? `<p class="small muted">No sessions saved ${day ? 'on this day' : 'this week'}.</p>` : ''}
+</div>`;
+}
 function viewProgress(){
   if (S.sel.historyClient) return historyDetail(S.sel.historyClient);
   const everyone = Object.entries(S.clients).map(([id,c]) => ({id,...c})).sort(byName);
@@ -8119,13 +8241,14 @@ function progressHTML(cid){
 
 function historyDetail(cid){
   if (S.sel.historyDay) return historyDayDetail(cid, S.sel.historyDay);
+  if (S.sel.historyBody) return bodyDistributionHTML(cid);
   const c = S.clients[cid]; if (!c) return '<p>Client not found.</p>';
   const logs = clientLogs(cid);
 
   return `
   <div class="panel spread">
     <h2 style="display:flex;align-items:center;gap:.6rem">${avatarHTML(c.name)}${esc(c.name)}</h2>
-    <button class="btn ghost" data-back="1">Back</button>
+    <div class="row tight"><button type="button" class="btn ghost sm" id="historyBody">Body distribution</button><button class="btn ghost" data-back="1">Back</button></div>
   </div>
   ${logs.length ? progressHTML(cid) : ''}
   ${!logs.length ? '<div class="empty"><p>No sessions logged yet.</p></div>' :
@@ -8984,6 +9107,7 @@ function wire(){
   m.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { goTo(el.dataset.go); render(); });
   m.querySelectorAll('[data-back]').forEach(el => el.onclick = () => {
     if (el.dataset.back === 'day') delete S.sel.historyDay;
+    else if (el.dataset.back === 'body'){ delete S.sel.historyBody; delete S.sel.bodyWeek; delete S.sel.bodyDay; delete S.sel.bodyMuscle; }
     else if (el.dataset.back === 'panel') delete S.sel.clientPanel;
     else if(el.dataset.back==='programs'){flushProgramEditor();S.view='programs';S.sel={programsKind:'strength'};}
     else if(el.dataset.back==='analysis'){const pid=S.sel.analysisProgram;S.view='programs';S.sel=S.programs[pid]?{programsKind:'strength',program:pid}:{programsKind:'strength'};}
@@ -9754,6 +9878,14 @@ if(event.target.closest('select,textarea,summary')||event.target.closest('button
   const progressEx = document.getElementById('progressEx');
   if (progressEx) progressEx.onchange = () => { S.sel.progressEx = progressEx.value; render(); };
   m.querySelectorAll('[data-historyday]').forEach(el => el.onclick = () => { S.sel.historyDay = el.dataset.historyday; render(); });
+  const hb = document.getElementById('historyBody'); if (hb) hb.onclick = () => { S.sel.historyBody = 1; render(); };
+  m.querySelectorAll('[data-bdweek]').forEach(el => el.onclick = () => { S.sel.bodyWeek = el.dataset.bdweek; delete S.sel.bodyDay; render({ keepScroll:true }); });
+  m.querySelectorAll('[data-bdday]').forEach(el => el.onclick = () => { S.sel.bodyDay = S.sel.bodyDay === el.dataset.bdday ? '' : el.dataset.bdday; render({ keepScroll:true }); });
+  m.querySelectorAll('[data-bdm]').forEach(el => {
+    const pick = () => { const mu = el.dataset.bdm; S.sel.bodyMuscle = S.sel.bodyMuscle === mu ? '' : mu; render({ keepScroll:true }); const again = m.querySelector(`${el.tagName === 'BUTTON' ? '.bd-table' : '.bd-map'} [data-bdm="${mu}"]`); if (again) again.focus({ preventScroll:true }); };
+    el.onclick = pick;
+    if (el.tagName !== 'BUTTON') el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); } };
+  });
 
   /* ---- data ---- */
   const ej = document.getElementById('exportJson');
@@ -10172,7 +10304,7 @@ function openQuickAttendance(){
    - Back from a workout parks it (nothing is lost; the "Workout in progress" bar resumes it).
    - An in-app Back button that leads to the previous screen steps back through history too, so both stay in step.
 ----------------------------------------------------------------*/
-const NAV_SEL_KEYS = ['client', 'clientPanel', 'program', 'programsKind', 'conditioningId', 'historyClient', 'historyDay', 'logClient', 'conditioningClient', 'analysisProgram', 'analysisWeek', 'analysisClient'];
+const NAV_SEL_KEYS = ['client', 'clientPanel', 'program', 'programsKind', 'conditioningId', 'historyClient', 'historyDay', 'historyBody', 'logClient', 'conditioningClient', 'analysisProgram', 'analysisWeek', 'analysisClient'];
 const NAV_HOME = { view:'dashboard', sub:'today', ds:'', sel:{} };
 const Nav = { started:false, idx:0, keys:[], restoring:false, expectBackTo:null, ignorePop:false };
 // The app puts the scroll position back itself (navApplyRoute); the browser's own restoring ran just after and sent
