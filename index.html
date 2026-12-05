@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J/DzC7OGuExcDijSvsYWAtXwWVMVtK8wJDfkWMR6Lok=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://vjibhmqinbuggeqktzzx.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R0gN6w8669qoTMogcEy92Zuh6v+akzu8UjhL0KeCRSI=' https://cdnjs.cloudflare.com https://cdn.sheetjs.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://vjibhmqinbuggeqktzzx.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#142b25" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -12,9 +12,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Nyaega — 1:1 and semi-private coaching</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" integrity="sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 <style>
 :root{
   /* One token set. Light values here, dark overrides below; legacy names (--ink, --panel, --plate-*) are aliases. */
@@ -3594,8 +3591,8 @@ function privacyNoticeDialog(){
   const body = privacyNoticeText().map(([h, t]) => `<h3 style="margin-top:.8rem">${esc(h)}</h3><p class="small">${esc(t)}</p>`).join('');
   dialog('Privacy notice', body + '<p class="small muted" style="margin-top:.8rem">This is a plain-language template. Have it reviewed before relying on it.</p>', [{label:'Close'}, {label:'Download PDF', kind:'primary', onClick:() => { downloadPrivacyNoticePdf(); return false; }}]);
 }
-function downloadPrivacyNoticePdf(){
-  if (!window.jspdf){ toast('The PDF library did not load — check your connection and try again'); return; }
+async function downloadPrivacyNoticePdf(){
+  if (!(await needLib('pdf'))) return;
   const doc = new window.jspdf.jsPDF({ unit:'pt', format:'a4' });
   let y = 56; doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('Privacy notice', 40, y); y += 28;
   privacyNoticeText().forEach(([h, t]) => {
@@ -5506,7 +5503,7 @@ function exBlock(en, ei){
       if(warm&&wu.done)return '';   // warm-ups all ticked: off the screen (still in the session, so saved and in History)
       const prev=warm?null:previous?.sets?.[wi],lastWeight=warm?null:previous?(prev?.weight??null):s.lastWeight,lastReps=warm?null:previous?(prev?.reps??null):s.lastReps,sug=warm?null:suggestion?.sets?.[wi],hintWeight=warm?null:warmupShiftedHint(en,wi,sug?.weight??en.targetKg??lastWeight,baseHint0),hintReps=warm?null:sug?.reps??lastReps??(en.targetReps||null);   // (no history yet: the program's reps, "10" or "8-12")
       return `
-      <div class="set-swipe-wrap"><span class="set-swipe-action copy" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><span class="set-swipe-action delete" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><div class="setrow ${s.done?'done':''}${wu.done&&si===wu.next?' is-next':''}" data-si="${si}">${warm?'<span class="idx set-w" title="Warm-up set">W</span>':`<span class="idx num">${wi+1}</span>`}<span class="last num">${lastWeight!=null||lastReps!=null?esc((lastWeight??'—')+' kg × '+(lastReps??'—')):'—'}</span>
+      <div class="set-swipe-wrap"><span class="set-swipe-action copy" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><span class="set-swipe-action delete" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><div class="setrow ${s.done?'done':''}${wu.done&&si===wu.next?' is-next':''}" data-si="${si}">${warm?'<span class="idx set-w" title="Warm-up set">W</span>':`<span class="idx num">${wi+1}</span>`}<span class="last num">${lastWeight!=null||lastReps!=null?esc(prevLabel(en,lastWeight,lastReps)):'—'}</span>
         ${entryBar(en)?`<label class="kg-cell"><input type="number" inputmode="decimal" step="0.25" class="num" data-set-input="weight" value="${esc(kgBoxValue(en,s.weight))}" placeholder="${esc(kgBoxValue(en,hintWeight))}" aria-label="Kilograms per side for ${warm?'warm-up set':'set '+(wi+1)}" aria-describedby="kgt-${ei}-${si}"><small class="kg-total" id="kgt-${ei}-${si}">${esc(kgTotalLabel(en,s.weight))}</small></label>`
           :`<input type="number" inputmode="decimal" step="0.5" class="num" data-set-input="weight" value="${esc(s.weight??'')}" placeholder="${esc(hintWeight??'')}" aria-label="Kilograms for ${warm?'warm-up set':'set '+(wi+1)}">`}
         <input type="number" inputmode="numeric" class="num" data-set-input="reps" value="${esc(s.reps??'')}" placeholder="${esc(hintReps??'')}" aria-label="Reps for ${warm?'warm-up set':'set '+(wi+1)}">
@@ -7843,10 +7840,43 @@ function download(name, text, type){
 }
 const fname = s => String(s).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_');
 
+/* ---- Export libraries, loaded the first time an export needs them (not at start-up).
+   The installed app keeps a copy (service worker), so exports also work offline once it has them.
+   LIB_SRI is filled in by build-site.ps1 with each file's integrity hash; empty in the working copy. */
+const LIB_URLS = {
+  pdf: ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/5.0.9/jspdf.plugin.autotable.min.js'],
+  xlsx: ['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js']
+};
+const LIB_SRI = {"https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js":"sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3","https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/5.0.9/jspdf.plugin.autotable.min.js":"sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3","https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js":"sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"};
+const libLoads = {};
+function loadLibScript(url){
+  return libLoads[url] || (libLoads[url] = new Promise((resolve, reject) => {
+    const s = document.createElement('script'); s.src = url; s.async = false;
+    if (LIB_SRI[url]){ s.integrity = LIB_SRI[url]; s.crossOrigin = 'anonymous'; }
+    s.onload = resolve; s.onerror = () => { delete libLoads[url]; s.remove(); reject(new Error('Could not load ' + url)); };
+    document.head.appendChild(s);
+  }));
+}
+/** Loads the 'pdf' or 'xlsx' tools (in order: the table plugin needs jsPDF first). True when ready; false (and a toast) if not. */
+async function needLib(kind){
+  const ready = () => kind === 'pdf' ? !!(window.jspdf && window.jspdf.jsPDF.API.autoTable) : !!window.XLSX;
+  if (ready()) return true;
+  const slow = setTimeout(() => toast(kind === 'pdf' ? 'Getting the PDF tools…' : 'Getting the spreadsheet tools…'), 700);
+  try {
+    for (const u of LIB_URLS[kind]) await loadLibScript(u);
+    if (kind === 'pdf' && window.jspdf && !window.jspdf.jsPDF.API.autoTable && window.jspdf_autotable?.applyPlugin) window.jspdf_autotable.applyPlugin(window.jspdf.jsPDF);
+  } catch (e) { console.warn(e); }
+  clearTimeout(slow);
+  if (ready()) return true;
+  toast(kind === 'pdf' ? 'The PDF tools did not load — check your connection and try again' : 'The spreadsheet tools did not load — check your connection and try again');
+  return false;
+}
+
 /* ---- PDF: printable program card, optionally for one named client ---- */
-function downloadProgramPdf(p, clientName, week){
+async function downloadProgramPdf(p, clientName, week){
   if (assistantBlocked()) return;
-  if (!window.jspdf){ toast('The PDF library did not load — check your connection and try again'); return; }
+  if (!(await needLib('pdf'))) return;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit:'pt', format:'a4' });
   const left = 40;
@@ -7878,9 +7908,9 @@ function downloadProgramPdf(p, clientName, week){
 }
 
 /* ---- PDF: one-page client summary — pack balance + recent sessions ---- */
-function downloadClientSummaryPdf(c){
+async function downloadClientSummaryPdf(c){
   if (assistantBlocked()) return;
-  if (!window.jspdf){ toast('The PDF library did not load — check your connection and try again'); return; }
+  if (!(await needLib('pdf'))) return;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit:'pt', format:'a4' });
   const left = 40;
@@ -7915,9 +7945,9 @@ function downloadClientSummaryPdf(c){
 }
 
 /* ---- Excel: full logged-set history plus attendance, two sheets ---- */
-function downloadClientHistoryXlsx(c){
+async function downloadClientHistoryXlsx(c){
   if (assistantBlocked()) return;
-  if (!window.XLSX){ toast('The spreadsheet library did not load — check your connection and try again'); return; }
+  if (!(await needLib('xlsx'))) return;
   const rows = [['Date','Day','Exercise','Set','Weight','Reps','RPE','Session notes']];
   const logs = clientLogs(c.id).slice().reverse();
   logs.forEach(l => {
@@ -7950,9 +7980,9 @@ function downloadClientHistoryXlsx(c){
 }
 
 /* ---- Excel: whole roster, one row per client — for your own records ---- */
-function downloadRosterXlsx(){
+async function downloadRosterXlsx(){
   if (assistantBlocked()) return;
-  if (!window.XLSX){ toast('The spreadsheet library did not load — check your connection and try again'); return; }
+  if (!(await needLib('xlsx'))) return;
   const rows = [['Name','Phone','Email','Goal','Pairing','Program','Pack total','Pack used','Sessions left','Lifetime attended','Status']];
   Object.entries(S.clients).map(([id,c]) => ({id,...c})).sort(byName).forEach(c => rows.push([
     c.name, c.phone||'', c.email||'', c.goal||'', (S.groups[c.groupId]||{}).name||'', (S.programs[c.programId]||{}).name||'',
@@ -8058,7 +8088,13 @@ function registerServiceWorker(){
     const check = () => { if (reg.waiting && navigator.serviceWorker.controller) showUpdateReady(reg); };
     check();
     reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') check(); }); });
-    setInterval(() => { reg.update().catch(() => {}); }, 60 * 60 * 1000);
+    // Look for a new version every hour, and when the coach comes back to the app or gets a connection again
+    // (at most every 5 minutes), so "Reload to update" shows up without closing and reopening the app.
+    let lastCheck = Date.now();
+    const lookForUpdate = force => { if (!force && Date.now() - lastCheck < 5 * 60 * 1000) return; if (!navigator.onLine) return; lastCheck = Date.now(); reg.update().catch(() => {}); };
+    setInterval(() => lookForUpdate(true), 60 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lookForUpdate(false); });
+    window.addEventListener('online', () => lookForUpdate(false));
   }).catch(e => console.warn('Offline mode is not available', e));
 }
 function showUpdateReady(reg){
@@ -8532,6 +8568,15 @@ function wire(){
     const clean = { ...d, entries: d.entries.map(e => ({ exId:e.exId, name:e.name, ...(e.groupId?{groupId:e.groupId,groupType:e.groupType}:{}),...(entryBar(e)?{bar:entryBar(e)}:{}),target:e.target||'',targetSets:e.targetSets||'',targetReps:e.targetReps||'',targetLoad:e.targetLoad||'',targetRPE:e.targetRPE||'',targetRIR:e.targetRIR||'',targetTempo:e.targetTempo||'',targetNotes:e.targetNotes||'',targetRest:e.targetRest||'',
       sets: e.sets.map((s,index)=>{const n={...ensureSetDefaults({...s}),setNumber:index+1};delete n.lastWeight;delete n.lastReps;delete n.repeatWeight;return n;}).filter(s => s.weight != null || s.reps != null || s.actualRPE!=null || s.actualRIR!=null || s.note || s.done) })).filter(e => e.sets.length) };
     if (!clean.entries.length && !clean.notes && !clean.conditioningSession){ toast('Nothing to save yet'); return; }
+    // Exercises with no ticked set: ask once before saving (not when editing an old session).
+    const notDone = d.editing ? [] : d.entries.filter(e => (e.sets||[]).length && !(e.sets||[]).some(s => s.done)).map(e => e.name || 'Exercise');
+    if (notDone.length){
+      const list = notDone.length === 1 ? `<strong>${esc(notDone[0])}</strong>` : `<strong>${notDone.slice(0,-1).map(esc).join(', ')}</strong> and <strong>${esc(notDone[notDone.length-1])}</strong>`;
+      const choice = await askChoice(notDone.length === 1 ? `${notDone[0]} not done` : `${notDone.length} exercises not done`,
+        `<p>No sets ticked for ${list}. Save the session anyway?</p>`,
+        [{label:'Keep going',value:'no'},{label:'Save anyway',value:'yes',kind:'primary'}]);
+      if (choice !== 'yes') return;
+    }
     // Same id every time this workout is saved: a repeat save overwrites instead of duplicating.
     // (Workouts started before this change get their id here; it's kept on the draft.)
     const id = d.id || (d.id = uid());
@@ -9790,6 +9835,11 @@ function kgFromBox(en, value){
   return b && Number.isFinite(v) ? round2(v * 2 + Number(b.kg)) : v;
 }
 /** "Total: 70 kg" under the Kg box of a bar exercise ('' when there's nothing to add up). */
+/* Previous column: per side when the exercise has a bar (same as the Kg box), else the full weight. */
+function prevLabel(en, w, r){
+  const side = entryBar(en) && w != null ? kgBoxValue(en, w) : '';
+  return (side !== '' ? pcFmt(Number(side)) : w != null ? w + ' kg' : '—') + ' × ' + (r ?? '—');
+}
 function kgTotalLabel(en, total){
   return entryBar(en) && total != null && total !== '' && Number.isFinite(Number(total)) ? `= ${pcFmt(Number(total))} kg` : '';
 }
