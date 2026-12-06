@@ -3,7 +3,7 @@
 **Start here.** This one file is enough to pick up the pending work in a new Claude Code session: what the features are,
 where the code is, what is done, what is left, the owner's rules, and the images and prompts behind the muscle map.
 
-Written 6 December 2026. Branch: `claude/exciting-dijkstra-3hitan`.
+Written 6 December 2026, updated after main's update that day (section 5b). Branch: `claude/exciting-dijkstra-3hitan`.
 
 ---
 
@@ -215,6 +215,47 @@ pose of the previous image exactly").
 
 ---
 
+## 5b. IMPORTANT: main changed on 6 Dec 2026, and the held-back code now overlaps it
+
+Commit `272053b` on `main` (the owner's own work, live) added:
+- an exercise catalogue (569 exercises, schema v5, `addCatalogueExercises`) and a redesigned Exercises page;
+- **Progress analytics** on a client's History (`progressAnalyticsHTML`), with these sections:
+  - Exercise performance
+  - Training frequency
+  - **Sets per muscle group**
+  - **Muscle distribution: comparison**
+  - **Muscle heat map**
+  - Exercise leaderboard
+- a muscle engine `TS` ("TRAINING STATS", ~line 11000): **10 muscle groups** (Chest, Back, Shoulders, Biceps,
+  Triceps, Quadriceps, Hamstrings, Glutes, Calves, Core). Muscles are filled in automatically from the exercise name
+  (`TS.autoMuscles`), as main / assisting / steadying. There is one app-wide "Assisting muscles count" setting.
+- its own drawn heat map (`ANAT`, "E. anatomical heat map").
+
+The held-back features were built on the older model. They use 14 muscles (`MUSCLES`: front, side and rear shoulders,
+lower back and forearms are separate), their own `exerciseMuscles`, their own `indirectCredit`, and **also schema v5**
+(for two calf raises).
+
+**So `git revert 656b093` no longer applies cleanly.** It conflicts in `index.html` (9 places) and `sw.js`, and even
+resolved it would leave two muscle models, two schema-v5 migrations and two body maps. Don't force it.
+
+**Suggested way forward (ask the owner first):**
+1. **Body distribution is now mostly covered by main's Progress analytics** (Sets per muscle group and the muscle heat
+   map, for one week). Rather than bring Body distribution back, put the approved **anatomy artwork map** into
+   Progress's "Muscle heat map", replacing the drawn `ANAT` shapes:
+   - Keep the artwork, the soft masks, the glow selection and the red levels (section 4).
+   - Map the traced regions onto TS's 10 groups:
+     - Shoulders = frontDelts + sideDelts + rearDelts;
+     - Back = back + back2 (traps) + lowerBack;
+     - forearms are drawn but not tracked (leave them grey).
+2. **Program analysis**: port it onto `TS`. Use TS muscles and credits instead of `MUSCLES`/`exerciseMuscles`/
+   `indirectCredit`, drop its schema-v5 calf-raise migration (the catalogue has calf raises), and use the same artwork
+   map in status colours. Leave the AI coach out (rule 3).
+3. Build each as a preview first and get the owner's approval before anything goes to `main`.
+
+The old code at `322a4e0` stays the reference for how the screens, findings and map were built.
+
+---
+
 ## 6. What is done and what is left
 
 **Done (on the branch, held back, tested):**
@@ -227,7 +268,7 @@ pose of the previous image exactly").
       https://claude.ai/artifact/XpxNaiTr2nxjYrNYoVoWMQ. Both are Claude Artifacts in the owner's account, not files in
       the repo.
 
-**Left to do:**
+**Left to do:** (read section 5b first: main's 6 Dec update changes the plan)
 1. **Owner sign-off.** The owner approved the map. They have not yet said "release Program analysis / Body
    distribution". Ask before anything goes to `main`.
 2. **Remove or switch off the AI coach before Program analysis is released** (rule 3). It is the "AI coach" button in
