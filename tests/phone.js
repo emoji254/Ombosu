@@ -69,11 +69,11 @@ module.exports = async ({ browser, base, openApp, waitReady, reporter, overrides
         const long = [{ id: 'phLong1', name: 'Single-arm landmine Romanian deadlift', category: 'Hinge', equipment: 'Barbell' },
                       { id: 'phLong2', name: 'Bulgarian split squat', category: 'Legs', equipment: 'Kettlebell' }];
         const before = S.exercises; S.exercises = [...before, ...long]; navigateTo('exercises'); await new Promise(r => setTimeout(r, 150));
-        // A word is split when its letters land on more than one line.
+        // A word is split when its letters land on more than one line (a line may end after a hyphen, as in "Step-|up").
         const split = [];
         document.querySelectorAll('.exercise-library-table td:first-child').forEach(td => {
           const text = td.firstChild; if (!text || text.nodeType !== 3) return;
-          const re = /\S+/g; let m;
+          const re = /[^\s-]+/g; let m;
           while ((m = re.exec(text.data))) {
             const r = document.createRange(); r.setStart(text, m.index); r.setEnd(text, m.index + m[0].length);
             const tops = new Set([...r.getClientRects()].map(x => Math.round(x.top)));
