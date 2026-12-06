@@ -3,7 +3,7 @@
 **Start here.** This one file is enough to pick up the pending work in a new Claude Code session: what the features are,
 where the code is, what is done, what is left, the owner's rules, and the images and prompts behind the muscle map.
 
-Written 6 December 2026, updated after main's update that day (section 5b). Branch: `claude/exciting-dijkstra-3hitan`.
+Written 6 December 2026, updated after main's two updates that day (section 5b). Branch: `claude/exciting-dijkstra-3hitan`.
 
 ---
 
@@ -238,19 +238,23 @@ lower back and forearms are separate), their own `exerciseMuscles`, their own `i
 **So `git revert 656b093` no longer applies cleanly.** It conflicts in `index.html` (9 places) and `sw.js`, and even
 resolved it would leave two muscle models, two schema-v5 migrations and two body maps. Don't force it.
 
-**Suggested way forward (ask the owner first):**
-1. **Body distribution is now mostly covered by main's Progress analytics** (Sets per muscle group and the muscle heat
-   map, for one week). Rather than bring Body distribution back, put the approved **anatomy artwork map** into
-   Progress's "Muscle heat map", replacing the drawn `ANAT` shapes:
-   - Keep the artwork, the soft masks, the glow selection and the red levels (section 4).
-   - Map the traced regions onto TS's 10 groups:
-     - Shoulders = frontDelts + sideDelts + rearDelts;
-     - Back = back + back2 (traps) + lowerBack;
-     - forearms are drawn but not tracked (leave them grey).
-2. **Program analysis**: port it onto `TS`. Use TS muscles and credits instead of `MUSCLES`/`exerciseMuscles`/
-   `indirectCredit`, drop its schema-v5 calf-raise migration (the catalogue has calf raises), and use the same artwork
-   map in status colours. Leave the AI coach out (rule 3).
-3. Build each as a preview first and get the owner's approval before anything goes to `main`.
+**Later the same day, `main` took step 1 below itself** (commit `d2aa648`, "Progress: heat map on the anatomy
+artwork"):
+- Progress's "Muscle heat map" is now drawn on the approved artwork (`artHeatSVG`, `ART_REGIONS`, `ART_GROUP`,
+  `ART_HEAT`, ~line 11540), with the soft masks, glow selection and five heat levels.
+- The images are built into `index.html` as data URLs (`ART_IMG_DATA`), not `img/` files, so the app has no
+  `img/muscles-*.webp` and `sw.js` caches no images.
+- `TS` now has **16 groups**: Back is split into Traps, Upper back, Lats and Lower back; Shoulders into Front, Side and
+  Rear delts; Forearms are tracked (old data is moved over by `OLD_GROUPS`).
+
+**Way forward now (ask the owner first):**
+1. ~~Artwork map in Progress~~: done on `main`. **Body distribution** is covered by Progress (Sets per muscle group and
+   the heat map), so don't bring it back unless the owner asks.
+2. **Program analysis**: port it onto `TS`. Its 14 `MUSCLES` map almost one-to-one onto TS's 16 groups now. Use TS
+   muscles and credits instead of `MUSCLES`/`exerciseMuscles`/`indirectCredit`, drop its schema-v5 calf-raise
+   migration (the catalogue has calf raises), and reuse main's `ART_PATHS` / artwork images for the map, tinted with
+   the status colours (`ART_STATUS`, section 4) instead of `ART_HEAT`. Leave the AI coach out (rule 3).
+3. Build it as a preview first and get the owner's approval before anything goes to `main`.
 
 The old code at `322a4e0` stays the reference for how the screens, findings and map were built.
 
@@ -277,7 +281,8 @@ The old code at `322a4e0` stays the reference for how the screens, findings and 
    needs a server endpoint anyway (`AI_COACH.endpoint` is empty). Tests in `tests/analysis.js` cover it, so update
    them too. Show the owner a preview of Program analysis without it.
 3. **Release (only when asked):**
-   1. On a branch from the latest `main`, revert `656b093` (and remove the AI coach).
+   1. On a branch from the latest `main`, port Program analysis onto `TS` and main's artwork map as section 5b says
+      (a plain revert of `656b093` no longer applies), without the AI coach.
    2. Run `node tools/update-hashes.js` and the tests.
    3. Open a pull request and let the owner merge it.
 4. **Optional, only if the owner wants:**
