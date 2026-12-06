@@ -5,7 +5,7 @@
      smoke.js, logger.js, movements.js   the same tests you can paste into the browser console
      phone.js                            phone checks: layout at phone widths, swipe gestures, large text, offline
      a11y.js                             accessibility checks (axe-core) on the main screens
-   The three CDN libraries (PDF and Excel export) come from the same versions installed by npm (byte for byte the CDN files,
+   The three export libraries (PDF and Excel, from cdnjs and cdn.sheetjs.com) come from the same versions installed by npm (byte for byte the CDN files,
    so their integrity hashes match), not from the internet: the tests work offline. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
