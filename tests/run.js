@@ -28,9 +28,9 @@ function serve(){
 
 // The CDN libraries, served from node_modules (see package.json).
 const CDN_FILES = {
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js': 'jspdf/dist/jspdf.umd.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js': 'jspdf-autotable/dist/jspdf.plugin.autotable.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js': 'xlsx/dist/xlsx.full.min.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js': 'jspdf/dist/jspdf.umd.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/5.0.9/jspdf.plugin.autotable.min.js': 'jspdf-autotable/dist/jspdf.plugin.autotable.min.js',
+  'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js': 'xlsx/dist/xlsx.full.min.js'
 };
 const cdnCache = new Map();
 function cdnBody(url){   // (read from the package folder: some packages don't let require.resolve reach their dist files)
@@ -45,7 +45,7 @@ function cdnBody(url){   // (read from the package folder: some packages don't l
 /* A fresh profile with the app open and started (local mode, so no sign-in page). opts go to browser.newContext. */
 async function openApp(browser, base, opts = {}){
   const ctx = await browser.newContext(opts);
-  await ctx.route(/^https:\/\/cdnjs\.cloudflare\.com\//, r => {
+  await ctx.route(/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.sheetjs\.com)\//, r => {
     let body = null; try { body = CDN_FILES[r.request().url()] && cdnBody(r.request().url()); } catch (e) { console.error(e.message); }
     return body ? r.fulfill({ status: 200, contentType: 'text/javascript', body, headers: { 'Access-Control-Allow-Origin': '*' } }) : r.fulfill({ status: 404, body: 'not available' });
   });

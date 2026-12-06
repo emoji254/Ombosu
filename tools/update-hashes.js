@@ -6,7 +6,8 @@
      refused by the browser and the app does not start at all.
    - The cache name in sw.js is made from the files the service worker caches. A change without a new name never reaches
      phones that have the app installed (they keep the old copy).
-   - The three CDN libraries: each <script> has the integrity hash from lib-hashes.json, and sw.js caches the same three. */
+   - The three CDN libraries (LIB_URLS in the app): each has the integrity hash from lib-hashes.json in LIB_SRI, its host is
+     allowed by the Content-Security-Policy, and sw.js caches the same three. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..'), check = process.argv.includes('--check');
@@ -29,19 +30,26 @@ else {
   }
 }
 
-// ---- the CDN libraries: integrity hashes, and the same list in sw.js
+// ---- the CDN libraries (loaded the first time an export needs them): LIB_URLS and LIB_SRI in the app script, the hashes
+//      in lib-hashes.json, the hosts in the Content-Security-Policy, and the same list in sw.js
 const known = JSON.parse(read('lib-hashes.json').replace(/^﻿/, ''));
-const tags = [...html.matchAll(/<script src="(https:\/\/cdnjs\.cloudflare\.com\/[^"]+)"([^>]*)><\/script>/g)];
-for (const [, url, attrs] of tags) {
-  const integrity = (attrs.match(/integrity="([^"]+)"/) || [])[1];
+const urlsBlock = html.match(/const LIB_URLS = \{([\s\S]*?)\n\};/), sriLine = html.match(/const LIB_SRI = (\{.*\});/);
+const libUrls = urlsBlock ? [...urlsBlock[1].matchAll(/'(https:\/\/[^']+)'/g)].map(m => m[1]) : [];
+if (!urlsBlock || !libUrls.length) problems.push('index.html: const LIB_URLS = { … } (the export libraries) was not found');
+let sri = null;
+try { sri = sriLine ? JSON.parse(sriLine[1]) : null; } catch (e) {}
+if (!sri) problems.push('index.html: const LIB_SRI = { … } (their integrity hashes) was not found');
+const cspLine = (html.match(/script-src ([^;"]*)/) || [])[1] || '';
+for (const url of libUrls) {
   if (!known[url]) problems.push(`lib-hashes.json has no hash for ${url}`);
-  else if (integrity !== known[url]) problems.push(`index.html: the integrity hash of ${url} is not the one in lib-hashes.json`);
-  if (!/crossorigin="anonymous"/.test(attrs)) problems.push(`index.html: ${url} needs crossorigin="anonymous" for its integrity check`);
+  else if (sri && sri[url] !== known[url]) problems.push(`index.html: LIB_SRI has another integrity hash for ${url} than lib-hashes.json`);
+  if (!cspLine.split(/\s+/).includes(new URL(url).origin)) problems.push(`index.html: the Content-Security-Policy does not allow scripts from ${new URL(url).origin}`);
 }
+if (sri) Object.keys(sri).filter(u => !libUrls.includes(u)).forEach(u => problems.push(`index.html: LIB_SRI has ${u}, which is not in LIB_URLS`));
 const libsLine = sw.match(/const LIBS = (\[.*\]);/);
 const libs = libsLine ? JSON.parse(libsLine[1]) : null;
 if (!libs) problems.push('sw.js: the LIBS list was not found');
-else if (JSON.stringify(libs.slice().sort()) !== JSON.stringify(tags.map(t => t[1]).sort())) problems.push('sw.js: LIBS is not the same list as the CDN scripts in index.html');
+else if (JSON.stringify(libs.slice().sort()) !== JSON.stringify(libUrls.slice().sort())) problems.push('sw.js: LIBS is not the same list as LIB_URLS in index.html');
 
 // ---- the files the service worker caches exist, and the cache name follows their contents
 const shellLine = sw.match(/const SHELL = (\[.*\]);/);

@@ -109,9 +109,15 @@ module.exports = async ({ browser, base, openApp, waitReady, reporter, overrides
 
       await drag(row(1, 2), -width * 0.15, 0);
       ok('phone: a short swipe left changes nothing (the set snaps back)', (await sets(1)).length === 3);
-      await drag(row(1, 2), -width * 0.6, 0);
-      ok('phone: swiping a set left deletes it', (await sets(1)).length === 2, (await sets(1)).length + ' sets left');
-      ok('phone: deleting by swipe offers Undo', await page.locator('.undo-toast .undo-btn').count() > 0);
+      await drag(row(1, 2), -width * 0.5, 0);
+      ok('phone: a swipe left short of three quarters changes nothing', (await sets(1)).length === 3 && !(await page.locator('dialog.dlg-small[open]').count()));
+      await drag(row(1, 2), -width * 0.85, 0);
+      ok('phone: swiping a set left asks "Delete set?" first', await page.locator('dialog.dlg-small[open]').count() === 1 && (await sets(1)).length === 3);
+      await page.locator('dialog.dlg-small[open] .dlg-foot button', { hasText:'Cancel' }).tap(); await page.waitForTimeout(200);
+      ok('phone: Cancel keeps the set', (await sets(1)).length === 3);
+      await drag(row(1, 2), -width * 0.85, 0);
+      await page.locator('dialog.dlg-small[open] .dlg-foot button', { hasText:'Delete' }).tap(); await page.waitForTimeout(250);
+      ok('phone: Delete removes the set (no Undo pop-up after asking)', (await sets(1)).length === 2 && !(await page.locator('.undo-toast .undo-btn').count()), (await sets(1)).length + ' sets left');
       await drag(row(1, 0), 0, -200);
       ok('phone: an up/down drag over a set scrolls and deletes nothing', (await sets(1)).length === 2);
 
@@ -157,7 +163,7 @@ module.exports = async ({ browser, base, openApp, waitReady, reporter, overrides
       await page.reload(); await waitReady(page);
       ok('offline: the service worker controls the app after a reload', await page.evaluate(() => !!navigator.serviceWorker.controller));
       const cached = await page.evaluate(async () => { const keys = await caches.keys(), c = await caches.open(keys.find(k => k.startsWith('nyaega-'))); return (await c.keys()).map(r => r.url.replace(location.origin + '/', '')); });
-      ok('offline: the app, its icons and the three export libraries are cached', ['index.html', 'manifest.webmanifest', 'icon-192.png'].every(f => cached.includes(f)) && cached.filter(u => u.startsWith('https://cdnjs')).length === 3, cached.length + ' files');
+      ok('offline: the app, its icons and the three export libraries are cached', ['index.html', 'manifest.webmanifest', 'icon-192.png'].every(f => cached.includes(f)) && cached.filter(u => /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.sheetjs\.com)\//.test(u)).length === 3, cached.length + ' files');
       ok('offline: no client data or API responses are cached', cached.every(u => !/supabase|\/rest\/|\/auth\//.test(u)));
 
       await ctx.setOffline(true);
@@ -193,15 +199,16 @@ module.exports = async ({ browser, base, openApp, waitReady, reporter, overrides
   {
     const { ctx, page } = await openApp(browser, base, phone);
     try {
-      const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      const XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
       let cdnDown = true;
       await ctx.route(XLSX_URL, r => cdnDown ? r.fulfill({ status: 503, body: 'down' }) : r.fallback());   // (added last, so it runs first)
-      const cachedLibs = () => page.evaluate(async () => { const k = (await caches.keys()).find(n => n.startsWith('nyaega-')); return k ? (await (await caches.open(k)).keys()).filter(r => r.url.startsWith('https://cdnjs')).length : -1; });
+      const cachedLibs = () => page.evaluate(async () => { const k = (await caches.keys()).find(n => n.startsWith('nyaega-')); return k ? (await (await caches.open(k)).keys()).filter(r => /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.sheetjs\.com)\//.test(r.url)).length : -1; });
       ok('CDN down on the first visit: the service worker still installs', await page.evaluate(async () => !!(await navigator.serviceWorker.ready).active).catch(() => false));
       await ctx.setOffline(true); await page.reload(); await waitReady(page);
       ok('CDN down on the first visit: the app still starts offline', await page.evaluate(() => S.bootState === 'ready' && !!navigator.serviceWorker.controller));
       ok('CDN down on the first visit: the two libraries that loaded are cached', await cachedLibs() === 2, await cachedLibs());
       await ctx.setOffline(false); cdnDown = false; await page.reload(); await waitReady(page);
+      ok('an Excel export loads the missing library', await page.evaluate(() => needLib('xlsx')));   // (libraries load when an export needs them)
       ok('the missing library is cached the next time it loads', await cachedLibs() === 3, await cachedLibs());
     } finally { await ctx.close(); }
   }

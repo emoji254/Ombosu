@@ -11,5 +11,6 @@
 
 GitHub runs step 2 as a check (`--check`) and all the tests on every push (`.github/workflows/tests.yml`).
 
-The three CDN libraries (PDF and Excel export) are pinned with integrity hashes kept in `lib-hashes.json`. To change a
-version, update the `<script>` tag, its hash in `lib-hashes.json`, and the version in `tests/package.json`.
+The three CDN libraries (PDF and Excel export) load the first time an export needs them and are pinned with integrity
+hashes kept in `lib-hashes.json`. To change a version, update its URL in `LIB_URLS` and its hash in `LIB_SRI` (index.html),
+`lib-hashes.json`, `LIBS` in sw.js, the file list in `tests/run.js` and the version in `tests/package.json`.
