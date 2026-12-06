@@ -59,7 +59,7 @@
     reps.focus(); reps.value = '5'; reps.dispatchEvent(new Event('input', { bubbles: true })); reps.blur();
     await wait(100);
     ok('typed kg (per side) and reps are kept as numbers, the set holds the total', d.entries[0].sets[0].weight === 105 && d.entries[0].sets[0].reps === 5, JSON.stringify({ w: d.entries[0].sets[0].weight, r: d.entries[0].sets[0].reps }));
-    ok('the total is shown under the Kg box', /Total: 105 kg/.test(row0().textContent), (row0().querySelector('.kg-total') || {}).textContent);
+    ok('the total is shown under the Kg box', /= 105 kg/.test(row0().textContent), (row0().querySelector('.kg-total') || {}).textContent);
     if (!d.entries[0].sets[0].done) row0().querySelector('[data-done]').click();
     await wait(100);
     ok('✓ marks the set done', d.entries[0].sets[0].done === true);
