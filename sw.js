@@ -1,5 +1,5 @@
-const CACHE = 'nyaega-f2e856cc730e';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-dark-192.png', 'img/muscles-front.webp', 'img/muscles-front-grey.webp', 'img/muscles-back.webp', 'img/muscles-back-grey.webp'];
+const CACHE = 'nyaega-480d323d35ce';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-dark-192.png'];
 const LIBS = ["https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js","https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"];
 self.addEventListener('install', e => {
   // No skipWaiting here: a new version waits until the coach taps "Reload to update".

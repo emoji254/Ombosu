@@ -11,7 +11,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.css': 'text/css', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.css': 'text/css' };
 // Tests can change what the server sends (phone.js uses it to publish a "new version" of sw.js).
 const overrides = new Map();
 function serve(){
@@ -66,7 +66,7 @@ function reporter(){
            note: (check, info) => results.push({ check, result: 'NOTE', info: info === undefined ? '' : String(info) }) };
 }
 
-const CONSOLE_TESTS = ['smoke', 'logger', 'movements', 'library', 'analysis'];
+const CONSOLE_TESTS = ['smoke', 'logger', 'movements', 'library'];
 const SUITES = {
   ...Object.fromEntries(CONSOLE_TESTS.map(name => [name, async (browser, base) => {
     const { ctx, page } = await openApp(browser, base);
