@@ -102,6 +102,10 @@
     // ---- save: empty sets are left out, set numbers are kept
     render(); await wait(50);
     document.getElementById('saveSess').click(); await wait(900);
+    // Save asks about sets with numbers typed in but not ticked (the bench press set above): complete them.
+    const completeBtn = [...document.querySelectorAll('#dlg[open] button')].find(b => b.textContent === 'Complete unfinished sets');
+    ok('saving asks about typed sets that are not ticked', !!completeBtn);
+    if (completeBtn) { completeBtn.click(); await wait(900); }
     const saved = S.logs[d.id];
     ok('saving stores the session under the workout\'s id', !!saved, d.id);
     if (saved) {
